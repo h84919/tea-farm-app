@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>尚德茶堂茶園管理</title>
+<meta name="theme-color" content="#F7F0E4"/>
+<style>
+:root{
+  --bg:#f7f0e4;--paper:rgba(255,251,242,.82);--paper2:rgba(255,255,255,.62);
+  --ink:#261f17;--muted:#8b7b67;--line:rgba(92,70,43,.14);
+  --brand:#6f4f2d;--green:#dff1d8;--yellow:#fff1bd;--red:#ffd9d3;
+  --shadow:0 18px 50px rgba(72,47,22,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif;color:var(--ink);background:
+radial-gradient(circle at 20% 0%,#fff7df 0,#f7f0e4 38%,#efe0c9 100%);padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.app{max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 16px 0}
+.hero{padding:18px 0 10px}.hello{font-size:13px;color:var(--muted);font-weight:700}.title{font-size:31px;line-height:1.1;margin:5px 0 8px;font-weight:900;letter-spacing:-.8px}
+.sync{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.55);padding:7px 10px;font-size:12px;color:var(--muted);backdrop-filter:blur(16px)}
+.dot{width:8px;height:8px;border-radius:999px;background:#7abf6a}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+.stat{border:1px solid var(--line);background:var(--paper);backdrop-filter:blur(18px);border-radius:24px;padding:14px 10px;box-shadow:var(--shadow);text-align:center}
+.stat b{display:block;font-size:25px;letter-spacing:-.4px}.stat span{font-size:12px;color:var(--muted);font-weight:800}
+.sectionHead{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 10px}.sectionHead h2{margin:0;font-size:18px}.pill{font-size:12px;color:var(--muted);font-weight:800;background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.cards{display:grid;gap:12px}.card{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow);padding:16px;backdrop-filter:blur(18px)}
+.card::after{content:"";position:absolute;inset:auto -40px -55px auto;width:145px;height:145px;border-radius:50%;background:rgba(255,255,255,.38)}
+.card.red{background:linear-gradient(135deg,var(--red),rgba(255,255,255,.7))}.card.yellow{background:linear-gradient(135deg,var(--yellow),rgba(255,255,255,.72))}.card.green{background:linear-gradient(135deg,var(--green),rgba(255,255,255,.72))}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;position:relative;z-index:1}.zone{font-size:22px;font-weight:950}.state{font-size:12px;font-weight:900;border-radius:999px;background:rgba(255,255,255,.62);padding:7px 10px}
+.days{font-size:44px;line-height:1;font-weight:950;letter-spacing:-1.8px;margin-top:12px;position:relative;z-index:1}.days small{font-size:16px;letter-spacing:0;color:var(--muted)}.date{font-size:13px;color:var(--muted);font-weight:700;margin:8px 0 14px;position:relative;z-index:1}
+.btn{border:0;border-radius:18px;background:var(--brand);color:#fff;font-size:16px;font-weight:900;padding:13px 16px;width:100%;position:relative;z-index:1;box-shadow:0 10px 24px rgba(111,79,45,.22)}.btn.light{background:rgba(255,255,255,.68);color:var(--brand);border:1px solid var(--line);box-shadow:none}
+.nav{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(247,240,228,.72);backdrop-filter:blur(22px);border-top:1px solid var(--line);z-index:5}.navIn{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.nav button{border:0;border-radius:18px;background:transparent;padding:10px;color:var(--muted);font-weight:900}.nav button.active{background:rgba(111,79,45,.12);color:var(--brand)}
+.view{display:none}.view.active{display:block}
+table{width:100%;border-collapse:separate;border-spacing:0 9px}th{color:var(--muted);font-size:12px;text-align:left;padding:0 10px}td{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 10px;font-size:14px;font-weight:750}td:first-child{border-left:1px solid var(--line);border-radius:16px 0 0 16px}td:last-child{border-right:1px solid var(--line);border-radius:0 16px 16px 0}.thumb{width:50px;height:50px;border-radius:14px;object-fit:cover}
+.sheetMask{position:fixed;inset:0;background:rgba(0,0,0,.28);display:none;align-items:flex-end;z-index:10}.sheet{width:100%;max-width:520px;margin:0 auto;background:rgba(255,251,242,.96);border-radius:32px 32px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(25px)}.grab{width:44px;height:5px;background:#d2c4b1;border-radius:99px;margin:0 auto 14px}.sheet h2{margin:0 0 5px;font-size:23px}.hint{font-size:13px;color:var(--muted);line-height:1.6}
+label{display:block;margin:15px 0 7px;font-size:13px;font-weight:900;color:var(--muted)}input,select{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.8);border-radius:18px;padding:14px;font-size:17px;color:var(--ink)}.photoBox{border:1.8px dashed #c9b899;border-radius:22px;padding:16px;background:rgba(255,255,255,.62);text-align:center}.photoBox img{display:none;width:100%;max-height:230px;object-fit:cover;border-radius:18px;margin-top:12px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.config{border:1px solid var(--line);background:var(--paper);border-radius:24px;padding:16px;box-shadow:var(--shadow)}.config code{word-break:break-all;font-size:12px}.small{font-size:12px;color:var(--muted);line-height:1.55}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <div class="hello">SunDe Tea Farm</div>
+    <div class="title">茶園噴藥管理</div>
+    <div class="sync"><span class="dot" id="dot"></span><span id="syncText">尚未連線 Google Sheets</span></div>
+  </div>
+
+  <div id="home" class="view active">
+    <section class="stats">
+      <div class="stat"><b id="redCount">0</b><span>剛噴藥</span></div>
+      <div class="stat"><b id="yellowCount">0</b><span>觀察期</span></div>
+      <div class="stat"><b id="greenCount">0</b><span>優先巡園</span></div>
+    </section>
+    <div class="sectionHead"><h2>待巡園排序</h2><span class="pill">天數由大到小</span></div>
+    <div class="cards" id="zoneCards"></div>
+  </div>
+
+  <div id="records" class="view">
+    <div class="sectionHead"><h2>噴藥紀錄</h2><button class="btn light" style="width:auto;padding:8px 12px" onclick="loadData()">重新整理</button></div>
+    <table><thead><tr><th>日期</th><th>區塊</th><th>照片</th></tr></thead><tbody id="recordRows"></tbody></table>
+  </div>
+
+  <div id="settings" class="view">
+    <div class="sectionHead"><h2>Google Sheets 串接</h2></div>
+    <div class="config">
+      <label>Apps Script Web App URL</label>
+      <input id="apiUrl" placeholder="貼上部署後的 Web App URL">
+      <div class="row">
+        <button class="btn light" onclick="saveApiUrl()">儲存</button>
+        <button class="btn" onclick="loadData()">測試讀取</button>
+      </div>
+      <p class="small">正式使用時，資料會從你的 Google Sheets 讀取；新增噴藥會寫回 Sheets，照片會上傳到 Google Drive，Sheets 裡存照片連結。</p>
+    </div>
+  </div>
+</div>
+
+<div class="nav"><div class="navIn">
+  <button class="active" onclick="go('home',this)">🌱<br>區塊</button>
+  <button onclick="go('records',this)">📋<br>紀錄</button>
+  <button onclick="go('settings',this)">⚙️<br>設定</button>
+</div></div>
+
+<div class="sheetMask" id="modal" onclick="closeModal(event)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="grab"></div>
+    <h2 id="modalTitle">新增噴藥</h2>
+    <div class="hint">選日期與手機相片，送出後會同步到 Google Sheets。</div>
+    <input type="hidden" id="zoneInput">
+    <label>噴藥日期</label><input type="date" id="dateInput">
+    <label>選擇手機裡的相片</label>
+    <div class="photoBox">
+      <input type="file" id="photoInput" accept="image/*">
+      <img id="preview">
+    </div>
+    <div class="row">
+      <button class="btn light" onclick="hideModal()">取消</button>
+      <button class="btn" onclick="submitRecord()">送出</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const zones=["尖","五","馬路內","水塔12","20號","路邊種","佛手","崙","坑","大舌湖"];
+const demo=[["2026-06-22","尖",""],["2026-06-24","五",""],["2026-06-19","馬路內",""],["2026-06-17","水塔12",""],["2026-06-23","20號",""],["2026-06-17","路邊種",""],["2026-06-23","佛手",""],["2026-06-17","崙",""],["2026-06-19","坑",""],["2026-06-24","大舌湖",""]];
+let records=[];let selectedPhoto="";
+function api(){return localStorage.getItem("sundeApiUrl")||""}
+apiUrl.value=api();
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function fmt(d){return (d||"").slice(0,10).replaceAll("-","/")}
+function daysSince(dateStr){const t=new Date();t.setHours(0,0,0,0);const d=new Date((dateStr||"")+"T00:00:00");return Math.round((t-d)/(86400000))}
+function state(days){return days<=3?["red","剛噴藥"]:days<=7?["yellow","觀察期"]:["green","優先巡園"]}
+function latest(){return zones.map(z=>{const recs=records.filter(r=>r[1]===z).sort((a,b)=>String(b[0]).localeCompare(String(a[0])));const latest=recs[0]?.[0]||"";const days=latest?daysSince(latest):999;return{zone:z,latest,days}}).sort((a,b)=>b.days-a.days)}
+function render(){
+ const data=latest();redCount.textContent=data.filter(x=>x.days<=3).length;yellowCount.textContent=data.filter(x=>x.days>3&&x.days<=7).length;greenCount.textContent=data.filter(x=>x.days>7).length;
+ zoneCards.innerHTML=data.map(x=>{const s=state(x.days);return `<div class="card ${s[0]}"><div class="top"><div class="zone">${x.zone}</div><div class="state">${s[1]}</div></div><div class="days">${x.days}<small> 天</small></div><div class="date">最後噴藥：${fmt(x.latest)}</div><button class="btn" onclick="openAdd('${x.zone}')">＋ 新增噴藥</button></div>`}).join("");
+ recordRows.innerHTML=[...records].sort((a,b)=>String(b[0]).localeCompare(String(a[0]))).map(r=>`<tr><td>${fmt(r[0])}</td><td>${r[1]}</td><td>${r[2]?`<a href="${r[2]}" target="_blank"><img class="thumb" src="${r[2]}"></a>`:"—"}</td></tr>`).join("");
+}
+async function loadData(){
+ if(!api()){records=JSON.parse(localStorage.getItem("sundeLocalRecords")||"null")||demo;syncText.textContent="Demo 模式，本機暫存";dot.style.background="#d39b40";render();return}
+ try{syncText.textContent="同步中...";const res=await fetch(api()+"?action=list");const json=await res.json();records=json.records||[];syncText.textContent="已連線 Google Sheets";dot.style.background="#7abf6a";render()}
+ catch(e){syncText.textContent="連線失敗，請檢查 URL";dot.style.background="#d9534f";alert("讀取失敗："+e.message)}
+}
+function saveApiUrl(){localStorage.setItem("sundeApiUrl",apiUrl.value.trim());loadData()}
+function openAdd(zone){zoneInput.value=zone;modalTitle.textContent=`新增噴藥｜${zone}`;dateInput.value=todayStr();photoInput.value="";selectedPhoto="";preview.src="";preview.style.display="none";modal.style.display="flex"}
+function hideModal(){modal.style.display="none"}function closeModal(e){if(e.target.id==="modal")hideModal()}
+photoInput.addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{selectedPhoto=rd.result;preview.src=selectedPhoto;preview.style.display="block"};rd.readAsDataURL(f)})
+async function submitRecord(){
+ const payload={date:dateInput.value,zone:zoneInput.value,photo:selectedPhoto};
+ if(!api()){records.push([payload.date,payload.zone,payload.photo]);localStorage.setItem("sundeLocalRecords",JSON.stringify(records));hideModal();render();return}
+ try{const res=await fetch(api(),{method:"POST",body:JSON.stringify(payload)});const json=await res.json();if(!json.ok)throw new Error(json.error||"寫入失敗");hideModal();await loadData()}
+ catch(e){alert("送出失敗："+e.message)}
+}
+function go(id,btn){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));document.getElementById(id).classList.add("active");btn.classList.add("active")}
+loadData();
+</script>
+</body>
+</html>
