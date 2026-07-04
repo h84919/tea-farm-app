@@ -102,106 +102,254 @@ label{display:block;margin:15px 0 7px;font-size:13px;font-weight:900;color:var(-
 <script>
 const zones=["尖","五","馬路內","水塔12","20號","路邊種","佛手","崙","坑","大舌湖"];
 const demo=[["2026-06-22","尖",""],["2026-06-24","五",""],["2026-06-19","馬路內",""],["2026-06-17","水塔12",""],["2026-06-23","20號",""],["2026-06-17","路邊種",""],["2026-06-23","佛手",""],["2026-06-17","崙",""],["2026-06-19","坑",""],["2026-06-24","大舌湖",""]];
-let records=[];let selectedPhoto="";
-function api(){return localStorage.getItem("sundeApiUrl")||""}
+
+let records=[];
+let selectedPhoto="";
+
+function api(){
+  return localStorage.getItem("sundeApiUrl")||"";
+}
+
 apiUrl.value=api();
-function todayStr(){return new Date().toISOString().slice(0,10)}
-function fmt(d){return (d||"").slice(0,10).replaceAll("-","/")}
-function daysSince(dateStr){const t=new Date();t.setHours(0,0,0,0);const d=new Date((dateStr||"")+"T00:00:00");return Math.round((t-d)/(86400000))}
-function state(days){return days<=3?["red","剛噴藥"]:days<=7?["yellow","觀察期"]:["green","優先巡園"]}
-function latest(){return zones.map(z=>{const recs=records.filter(r=>r[1]===z).sort((a,b)=>String(b[0]).localeCompare(String(a[0])));const latest=recs[0]?.[0]||"";const days=latest?daysSince(latest):999;return{zone:z,latest,days}}).sort((a,b)=>b.days-a.days)}
+
+function todayStr(){
+  return new Date().toISOString().slice(0,10);
+}
+
+function fmt(d){
+  return (d||"").slice(0,10).replaceAll("-","/");
+}
+
+function daysSince(dateStr){
+  const t=new Date();
+  t.setHours(0,0,0,0);
+  const d=new Date((dateStr||"")+"T00:00:00");
+  return Math.round((t-d)/(86400000));
+}
+
+function state(days){
+  return days<=3?["red","剛噴藥"]:days<=7?["yellow","觀察期"]:["green","優先巡園"];
+}
+
+function latest(){
+  return zones.map(z=>{
+    const recs=records
+      .filter(r=>r[1]===z)
+      .sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
+
+    const latest=recs[0]?.[0]||"";
+    const days=latest?daysSince(latest):999;
+
+    return {zone:z,latest,days};
+  }).sort((a,b)=>b.days-a.days);
+}
+
 function render(){
- const data=latest();redCount.textContent=data.filter(x=>x.days<=3).length;yellowCount.textContent=data.filter(x=>x.days>3&&x.days<=7).length;greenCount.textContent=data.filter(x=>x.days>7).length;
- zoneCards.innerHTML=data.map(x=>{const s=state(x.days);return `<div class="card ${s[0]}"><div class="top"><div class="zone">${x.zone}</div><div class="state">${s[1]}</div></div><div class="days">${x.days}<small> 天</small></div><div class="date">最後噴藥：${fmt(x.latest)}</div><button class="btn" onclick="openAdd('${x.zone}')">＋ 新增噴藥</button></div>`}).join("");
- recordRows.innerHTML=[...records].sort((a,b)=>String(b[0]).localeCompare(String(a[0]))).map(r=>`<tr><td>${fmt(r[0])}</td><td>${r[1]}</td><td>${r[2]?`<a href="${r[2]}" target="_blank"><img class="thumb" src="${r[2]}"></a>`:"—"}</td></tr>`).join("");
+  const data=latest();
+
+  redCount.textContent=data.filter(x=>x.days<=3).length;
+  yellowCount.textContent=data.filter(x=>x.days>3&&x.days<=7).length;
+  greenCount.textContent=data.filter(x=>x.days>7).length;
+
+  zoneCards.innerHTML=data.map(x=>{
+    const s=state(x.days);
+    return `
+      <div class="card ${s[0]}">
+        <div class="top">
+          <div class="zone">${x.zone}</div>
+          <div class="state">${s[1]}</div>
+        </div>
+        <div class="days">${x.days}<small> 天</small></div>
+        <div class="date">最後噴藥：${fmt(x.latest)}</div>
+        <button class="btn" onclick="openAdd('${x.zone}')">＋ 新增噴藥</button>
+      </div>
+    `;
+  }).join("");
+
+  recordRows.innerHTML=[...records]
+    .sort((a,b)=>String(b[0]).localeCompare(String(a[0])))
+    .map(r=>{
+      const thumbUrl = r[2] || "";
+      const viewUrl = r[3] || r[2] || "";
+
+      return `
+        <tr>
+          <td>${fmt(r[0])}</td>
+          <td>${r[1]}</td>
+          <td>
+            ${
+              thumbUrl
+                ? `<img class="thumb" src="${thumbUrl}" onclick="openPhoto('${viewUrl}')">`
+                : "—"
+            }
+          </td>
+        </tr>
+      `;
+    }).join("");
 }
+
+function openPhoto(url){
+  if(!url) return;
+  window.open(url, "_blank");
+}
+
 async function loadData(){
- if(!api()){records=JSON.parse(localStorage.getItem("sundeLocalRecords")||"null")||demo;syncText.textContent="Demo 模式，本機暫存";dot.style.background="#d39b40";render();return}
- try{syncText.textContent="同步中...";const res=await fetch(api()+"?action=list");const json=await res.json();records=json.records||[];syncText.textContent="已連線 Google Sheets";dot.style.background="#7abf6a";render()}
- catch(e){syncText.textContent="連線失敗，請檢查 URL";dot.style.background="#d9534f";alert("讀取失敗："+e.message)}
+  if(!api()){
+    records=JSON.parse(localStorage.getItem("sundeLocalRecords")||"null")||demo;
+    syncText.textContent="Demo 模式，本機暫存";
+    dot.style.background="#d39b40";
+    render();
+    return;
+  }
+
+  try{
+    syncText.textContent="同步中...";
+    const res=await fetch(api()+"?action=list");
+    const json=await res.json();
+
+    records=json.records||[];
+
+    syncText.textContent="已連線 Google Sheets";
+    dot.style.background="#7abf6a";
+    render();
+  }catch(e){
+    syncText.textContent="連線失敗，請檢查 URL";
+    dot.style.background="#d9534f";
+    alert("讀取失敗："+e.message);
+  }
 }
-function saveApiUrl(){localStorage.setItem("sundeApiUrl",apiUrl.value.trim());loadData()}
-function openAdd(zone){zoneInput.value=zone;modalTitle.textContent=`新增噴藥｜${zone}`;dateInput.value=todayStr();photoInput.value="";selectedPhoto="";preview.src="";preview.style.display="none";const saveBtn=document.getElementById("saveBtn");if(saveBtn){saveBtn.disabled=false;saveBtn.textContent="送出"}modal.style.display="flex"}
-function hideModal(){modal.style.display="none"}function closeModal(e){if(e.target.id==="modal")hideModal()}
+
+function saveApiUrl(){
+  localStorage.setItem("sundeApiUrl",apiUrl.value.trim());
+  loadData();
+}
+
+function openAdd(zone){
+  zoneInput.value=zone;
+  modalTitle.textContent=`新增噴藥｜${zone}`;
+  dateInput.value=todayStr();
+  photoInput.value="";
+  selectedPhoto="";
+  preview.src="";
+  preview.style.display="none";
+
+  const saveBtn=document.getElementById("saveBtn");
+  if(saveBtn){
+    saveBtn.disabled=false;
+    saveBtn.textContent="送出";
+  }
+
+  modal.style.display="flex";
+}
+
+function hideModal(){
+  modal.style.display="none";
+}
+
+function closeModal(e){
+  if(e.target.id==="modal") hideModal();
+}
+
 photoInput.addEventListener("change", e => {
- const f = e.target.files[0];
- if (!f) return;
+  const f = e.target.files[0];
+  if (!f) return;
 
- const reader = new FileReader();
- reader.onload = () => {
-   const img = new Image();
-   img.onload = () => {
-     const maxWidth = 900;
-     const scale = Math.min(1, maxWidth / img.width);
-     const canvas = document.createElement("canvas");
-     canvas.width = Math.round(img.width * scale);
-     canvas.height = Math.round(img.height * scale);
-     const ctx = canvas.getContext("2d");
-     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const reader = new FileReader();
 
-     // 壓縮照片：寬度最多 900px、JPEG 品質 0.7
-     selectedPhoto = canvas.toDataURL("image/jpeg", 0.7);
+  reader.onload = () => {
+    const img = new Image();
 
-     preview.src = selectedPhoto;
-     preview.style.display = "block";
-   };
-   img.src = reader.result;
- };
- reader.readAsDataURL(f);
+    img.onload = () => {
+      const maxWidth = 900;
+      const scale = Math.min(1, maxWidth / img.width);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      selectedPhoto = canvas.toDataURL("image/jpeg", 0.7);
+
+      preview.src = selectedPhoto;
+      preview.style.display = "block";
+    };
+
+    img.src = reader.result;
+  };
+
+  reader.readAsDataURL(f);
 });
 
 async function submitRecord(){
- const saveBtn = document.getElementById("saveBtn");
- if (saveBtn.disabled) return;
+  const saveBtn = document.getElementById("saveBtn");
 
- saveBtn.disabled = true;
- saveBtn.textContent = "儲存中...";
+  if (saveBtn.disabled) return;
 
- const payload = {
-   date: dateInput.value,
-   zone: zoneInput.value,
-   photo: selectedPhoto
- };
+  saveBtn.disabled = true;
+  saveBtn.textContent = "儲存中...";
 
- if (!payload.date || !payload.zone) {
-   alert("請確認日期與區塊");
-   saveBtn.disabled = false;
-   saveBtn.textContent = "送出";
-   return;
- }
+  const payload = {
+    date: dateInput.value,
+    zone: zoneInput.value,
+    photo: selectedPhoto
+  };
 
- if (!api()) {
-   records.push([payload.date, payload.zone, payload.photo]);
-   localStorage.setItem("sundeLocalRecords", JSON.stringify(records));
-   saveBtn.textContent = "已儲存";
-   setTimeout(() => {
-     hideModal();
-     saveBtn.disabled = false;
-     saveBtn.textContent = "送出";
-     render();
-   }, 250);
-   return;
- }
+  if (!payload.date || !payload.zone) {
+    alert("請確認日期與區塊");
+    saveBtn.disabled = false;
+    saveBtn.textContent = "送出";
+    return;
+  }
 
- try {
-   const res = await fetch(api(), {
-     method: "POST",
-     body: JSON.stringify(payload)
-   });
-   const json = await res.json();
-   if (!json.ok) throw new Error(json.error || "寫入失敗");
+  if (!api()) {
+    records.push([payload.date, payload.zone, payload.photo, payload.photo]);
+    localStorage.setItem("sundeLocalRecords", JSON.stringify(records));
 
-   saveBtn.textContent = "已儲存";
-   await loadData();
-   hideModal();
- } catch (e) {
-   alert("送出失敗：" + e.message);
- } finally {
-   saveBtn.disabled = false;
-   saveBtn.textContent = "送出";
- }
+    saveBtn.textContent = "已儲存";
+
+    setTimeout(() => {
+      hideModal();
+      saveBtn.disabled = false;
+      saveBtn.textContent = "送出";
+      render();
+    }, 250);
+
+    return;
+  }
+
+  try {
+    const res = await fetch(api(), {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+
+    const json = await res.json();
+
+    if (!json.ok) throw new Error(json.error || "寫入失敗");
+
+    saveBtn.textContent = "已儲存";
+
+    await loadData();
+    hideModal();
+
+  } catch (e) {
+    alert("送出失敗：" + e.message);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "送出";
+  }
 }
-function go(id,btn){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));document.getElementById(id).classList.add("active");btn.classList.add("active")}
+
+function go(id,btn){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+
 loadData();
 </script>
 </body>
